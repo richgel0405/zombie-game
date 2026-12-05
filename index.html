@@ -101,6 +101,11 @@ select{background:#22292b;color:var(--ink);border:1px solid #333;border-radius:4
     <p>Pick a class, then survive the streets.</p>
     <div class="cards" id="clsList"></div>
     <p><label><input type="checkbox" id="optAmmo" checked> Unlimited ammo</label><br><label><input type="checkbox" id="optSurv" checked> Unlimited survivors</label><br><label><input type="checkbox" id="optCreative"> Creative mode (infinite supplies, no hunger or thirst, no damage)</label></p>
+    <div class="modes"><p style="margin:6px 0 4px">Mode</p>
+    <label class="modeOpt"><input type="radio" name="mode" value="standard" checked> <b>Standard</b> the normal game</label><br>
+    <label class="modeOpt"><input type="radio" name="mode" value="endless"> <b>Endless</b> zombies grow faster every day</label><br>
+    <label class="modeOpt"><input type="radio" name="mode" value="hardcore"> <b>Hardcore</b> you take 60% more damage</label><br>
+    <label class="modeOpt"><input type="radio" name="mode" value="horde"> <b>Horde night</b> every night is a huge zombie wave</label></div>
     <button id="startBtn">Start</button>
     <div style="margin-top:10px"><input id="roomIn" placeholder="Room code, e.g. street-42" maxlength="48" style="width:100%;padding:8px;background:#22292b;color:#e6e6e0;border:1px solid #333;border-radius:4px"><button id="joinBtn" class="alt">Join or create room</button></div>
     <div id="menuMsg" style="color:#e0a526;font-size:13px;min-height:18px;margin-top:6px"></div>
@@ -556,7 +561,8 @@ function setBase(){
 /* @@UPD_HOOK_A@@ */
 
 /* ---------- update ---------- */
-function update(dt){
+function update(dt){const _hp0=player?player.hp:0;updateCore(dt);if(gameMode==='hardcore'&&player&&state==='play'&&player.hp<_hp0)player.hp=_hp0-(_hp0-player.hp)*1.6;}
+function updateCore(dt){
   if(!mp||isLead())dayT+=dt;
   if(dayT>=DAY){dayT-=DAY;day++;for(let i=0;i<4;i++)addCrate(false);log(`Day ${day} dawns. Supplies were scattered overnight.`);if(!opts.surv&&survivors.length<3)addSurvivor();}
   const night=dayT/DAY>=.65;
@@ -599,8 +605,8 @@ function update(dt){
   for(const g of gore)g.life-=dt;gore=gore.filter(g=>g.life>0);
   moanT-=dt;if(moanT<=0){moanT=rnd(3,8);if(zombies.some(z=>dd(z,player)<500))sfx.moan();}
   spawnT-=dt;
-  const cap=48+day*12+(night?30:0);
-  if(spawnT<=0&&(!mp||isLead())){if(zombies.filter(z=>!z.boss).length<cap)spawnZombie();spawnT=(night?0.2:0.4)*rnd(.6,1.4);}
+  const cap=48+day*(gameMode==='endless'?18:12)+(night?(gameMode==='horde'?110:30):0);
+  if(spawnT<=0&&(!mp||isLead())){if(zombies.filter(z=>!z.boss).length<cap)spawnZombie();spawnT=(night?(gameMode==='horde'?0.06:0.2):0.4)*rnd(.6,1.4);}
   if(!mp||isLead()){presidentTick(dt);heroTick(dt);}safeZoneTick(dt);
   if(player.hp<=0){if(mp)mpRespawn();else{player.hp=0;gameOver();}}
 }
@@ -1624,9 +1630,11 @@ const pickL=a=>a[Math.floor(Math.random()*a.length)];
 /* @@FUNCS_HOOK@@ */
 
 /* ---------- new game ---------- */
+let gameMode='standard';
 function newGame(){
+  const mEl=document.querySelector('input[name=mode]:checked');gameMode=mEl?mEl.value:'standard';
   const creative=$('optCreative').checked&&!mp;
-  opts={ammo:$('optAmmo').checked||creative,surv:$('optSurv').checked,creative};
+  opts={ammo:$('optAmmo').checked||creative,surv:$('optSurv').checked,creative,mode:gameMode};
   const C=CLASSES[cls];
   player={x:24*TS+16,y:18*TS+16,r:10,cls,speed:C.speed,hp:C.hp,maxhp:C.hp,weapons:[{type:'knife'}],wi:0,fireCd:0,reloadT:0,yaw:0,stamina:100,sprinting:false,kick:0,flash:0,lastHp:C.hp,pass:true};
   for(const t of C.weapons)player.weapons.push({type:t,mag:WEAPONS[t].mag});
