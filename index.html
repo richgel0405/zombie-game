@@ -27,6 +27,23 @@ button.alt{background:#33403d}
 .help{font-size:12px;color:var(--muted);line-height:1.6;margin-top:10px}
 #touch{display:none;grid-template-columns:auto auto;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;touch-action:none;user-select:none;-webkit-user-select:none}
 @media (hover:none) and (pointer:coarse),(max-width:760px){#touch{display:grid}}
+#tbtnToggle{display:none}
+html.touchdev #touch{display:grid}
+@media (orientation:landscape) and (min-width:700px){
+html.touchdev body{padding:0}
+html.touchdev h1{display:none}
+html.touchdev .wrap{gap:0}
+html.touchdev .stage{position:relative;width:min(1024px,100%,calc(100vh*1.3333))}
+html.touchdev canvas{border-radius:0;border:0}
+html.touchdev #touch{position:absolute;left:0;right:0;bottom:0;margin:0;padding:0 18px 44px;pointer-events:none}
+html.touchdev #joy,html.touchdev #fireBtn,html.touchdev #tbtnToggle,html.touchdev .tbtns{pointer-events:auto}
+html.touchdev #joy{width:132px;height:132px}
+html.touchdev #fireBtn{width:120px;height:120px}
+html.touchdev #tbtnToggle{display:block;position:fixed;top:10px;right:10px;width:104px;margin:0;z-index:6;background:rgba(10,12,13,.78);border:1px solid #444}
+html.touchdev .tbtns{display:none;position:fixed;top:54px;right:10px;width:min(560px,62vw);background:rgba(10,12,13,.88);padding:8px;border-radius:8px;z-index:6}
+html.touchdev .tbtns.open{display:grid}
+html.touchdev .tbtns button{padding:14px 2px;font-size:14px}
+}
 #joy{position:relative;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid #3a4447;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(230,230,224,.35);border:2px solid #cfd3cf;pointer-events:none}
 .tbtns{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -50,7 +67,7 @@ select{background:#22292b;color:var(--ink);border:1px solid #333;border-radius:4
     <canvas id="c" width="1024" height="768"></canvas>
     <div id="touch">
       <div id="joy"><div id="knob"></div></div>
-      <button id="fireBtn">FIRE</button>
+      <button id="fireBtn">FIRE</button><button id="tbtnToggle" type="button">Actions</button>
       <div class="tbtns">
         <button data-act="reload">Reload</button><button data-act="eat">Eat</button><button data-act="drink">Drink</button><button data-act="medkit">Medkit</button><button data-act="swap">Swap gun</button>
         <button data-act="wood">Wood wall</button><button data-act="metal">Metal wall</button><button data-act="base">Set base</button><button data-act="gate">Gate</button><button data-act="inv">Inventory</button><button data-act="talk">Talk</button><button data-act="view">View</button><button data-act="rotl">⟲</button><button data-act="rotr">⟳</button><button data-act="tiltu">⤒</button><button data-act="fov">FOV</button><button data-act="look">Look</button><button data-act="leanl">↶</button><button data-act="leanr">↷</button><button data-act="tiltd">⤓</button><button data-act="pause">Pause</button><button id="sprintBtn">Sprint</button><button data-act="mute">Mute</button><button data-act="full">Full screen</button><button data-act="gfx" id="gfxBtn">3D: On</button>
@@ -996,6 +1013,8 @@ async function joinRoom(){
   newGame();
 }
 $('joinBtn').onclick=joinRoom;
+try{if((navigator.maxTouchPoints||0)>0||'ontouchstart' in window)document.documentElement.classList.add('touchdev');}catch(er){}
+{const tg=document.getElementById('tbtnToggle'),tb=document.querySelector('.tbtns');if(tg&&tb)tg.addEventListener('click',()=>{tb.classList.toggle('open');tg.textContent=tb.classList.contains('open')?'Close':'Actions';});}
 function fillRoomCode(){const b=$('roomIn');if(b&&!b.value)b.value='street-'+ri(10,99);}
 fillRoomCode();
 /* ---------- camera views, movement and feedback ---------- */
