@@ -1423,9 +1423,12 @@ function drawSolid3D(im,s,sx,feet,hh,k,al,pp,bob){
   {const sg=SBUFC.getContext('2d');sg.putImageData(new ImageData(new Uint8ClampedArray(SBUF.buffer,0,n*4),bw,bh),0,0);sg.clearRect(bw,0,3,bh+3);sg.clearRect(0,bh,bw+3,3);}
   const top=feet-hh-bob-(bh-hh*ss)*.5/ss;
   const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(er){}
+  /* self-check: on some browsers the 3D pictures draw as nothing; if the first few never show, fall back to flat characters */
+  let pz=null,pdx=0,pdy=0,pbef=null;if(probe3D.n<30){let fk=-1;for(let k=0;k<n;k++){if(SU32[k]>>>24){fk=k;break;}}if(fk>=0){pdx=Math.round(sx-cx/ss+((fk%bw)+.5)/ss);pdy=Math.round(top+(((fk/bw)|0)+.5)/ss);try{pbef=ctx.getImageData(pdx,pdy,1,1).data.join(',');pz=1;}catch(e){}}}
   ctx.drawImage(SBUFC,0,0,bw,bh,sx-cx/ss,top,bw/ss,bh/ss);ctx.imageSmoothingEnabled=sm;
+  if(pz){probe3D.n++;try{const aft=ctx.getImageData(pdx,pdy,1,1).data.join(',');if(aft===pbef)probe3D.bad++;else probe3D.ok++;}catch(e){}if(probe3D.ok===0&&probe3D.bad>=6&&GFX3D){GFX3D=false;const gb=document.getElementById('gfxBtn');if(gb)gb.textContent='3D: Off';log('3D characters are not showing on this device, so they are drawn flat.');}}
 }
-let curCam=null,SOLIDBAD=false,SOLIDMIN=26,solidMs=0,solidEma=0,solidTune=0,fullCnt=0,GFX3D=true;try{if(localStorage.getItem('ds_gfx3d')==='0'){GFX3D=false;const gb=document.getElementById('gfxBtn');if(gb)gb.textContent='3D: Off';}}catch(e){}
+let probe3D={n:0,ok:0,bad:0};let curCam=null,SOLIDBAD=false,SOLIDMIN=26,solidMs=0,solidEma=0,solidTune=0,fullCnt=0,GFX3D=true;try{if(localStorage.getItem('ds_gfx3d')==='0'){GFX3D=false;const gb=document.getElementById('gfxBtn');if(gb)gb.textContent='3D: Off';}}catch(e){}
 /* wraps the character artwork around a rounded body so it turns in real 3D */
 function drawWrap3D(im,s,sx,feet,hh,k){
   const R=rigState(s.e,s.wx,s.wy,s.fa),cam=curCam;
