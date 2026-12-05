@@ -2052,6 +2052,88 @@ function aiReply(text){
   })();
 }
 function typedTalk(text){typedTalk0(text);aiReply(text);}
+/* offline chat brain: understands common topics and answers in character, no internet needed */
+let chatLast='';
+function chatBrain(text,t){
+  const x=' '+text.toLowerCase().replace(/[^a-z0-9' ]+/g,' ')+' ',ref=t.ref||{},k=t.kind,nm=ref.name||'',
+    zc=(typeof zombies!=='undefined'&&zombies)?zombies.length:0,dy=(typeof day!=='undefined')?day:1,kl=(typeof kills!=='undefined')?kills:0,
+    hpP=ref.hp!=null?ref.hp/(ref.maxhp||100):1,tr=ref.trust!=null?ref.trust:50,
+    my=(typeof player!=='undefined'&&player)?player.hp/(player.maxhp||100):1,
+    has=re=>re.test(x),P=a=>{const b=a.filter(v=>v!==chatLast);const r=(b.length?b:a)[Math.floor(Math.random()*(b.length?b.length:a.length))];chatLast=r;return r;};
+  const R=(ally,surv,reb)=>P(k==='ally'?ally:k==='survivor'?surv:reb);
+  if(has(/\b(hi|hello|hey|yo|sup|morning|evening|kumusta|musta)\b/))return R(
+    [`Hey. Still breathing, so that's good.`,`Hey boss. What's the plan?`,`Yo. Eyes open, they're everywhere.`],
+    [`H-hello? Are you one of them? ...No, you talk. Okay.`,`Hi. Please don't shoot.`,`Hello. It's been days since I saw a real person.`],
+    [`Save the small talk.`,`Hello yourself. You won, happy?`]);
+  if(has(/\b(name|who are you|who r u)\b/))return R(
+    [`It's ${nm}. You forget already?`,`${nm}. Been at your side since you picked me up.`],
+    [`My name doesn't matter much anymore. Call me whatever.`,`I used to run a sari-sari store. Names don't matter now.`],
+    [`My name is for my crew, not you.`,`Just call me a fighter. That's all I am now.`]);
+  if(has(/\b(how are you|you ok|are you okay|you good|hurt|injured|okay ka)\b/)){
+    if(hpP<.4)return R([`Not great. I'm bleeding. A medkit would help.`,`Barely standing. Don't leave me behind.`],[`I'm hurt. Do you have medicine?`],[`Bleeding. You did this.`]);
+    return R([`Fine. Tired, but fine.`,`Still in one piece. Let's keep it that way.`],[`Scared. Hungry. But alive.`,`Better now that someone's here.`],[`Alive. No thanks to you.`]);}
+  if(has(/\b(zombie|zombies|undead|dead ones|them|horde)\b/))return R(
+    [`Counted about ${zc} of them nearby. Aim for the head.`,`They get worse at night. Stay close.`,`Bosses hit hard. Kite them, don't trade hits.`],
+    [`They took my whole street. I hid in a closet for two days.`,`There's ${zc>15?'so many':'a few'} out there. I can hear them.`],
+    [`Zombies are the real enemy. We just fought over scraps.`,`My crew lost more to them than to you.`]);
+  if(has(/\b(food|eat|hungry|starving|water|drink|thirsty|supplies)\b/))return R(
+    [`Crates have food and water. Check the boxes on the way.`,`I'm fine. You eat first, you're the one shooting.`],
+    [`Please, any food? I haven't eaten in days.`,`I saw crates near the big buildings. Maybe there's water.`],
+    [`We had food stored. Raided it from people like you.`,`Share your supplies and maybe we talk peace.`]);
+  if(has(/\b(gun|guns|ammo|weapon|weapons|bullet|bullets|shotgun|rifle|pistol)\b/))return R(
+    [`Low on ammo? Swap guns and save the good stuff for bosses.`,`Reload before you turn the corner. Trust me.`],
+    [`I don't know how to shoot. I can carry things.`,`Guns attract them. Every shot is a dinner bell.`],
+    [`Our guns were better than yours. Still lost.`,`Keep your gun down and we can talk.`]);
+  if(has(/\b(where|go|going|plan|next|what now|what should)\b/))return R(
+    [`Find survivors, grab crates, build walls before night.`,`Set a base and wall it up. Night's coming.`,`Follow the arrows at the top. Survivors first.`],
+    [`Somewhere safe. Do you have a base?`,`Anywhere away from here. Take me with you?`],
+    [`Our camp's not far. Make peace and you're welcome there.`]);
+  if(has(/\b(base|wall|walls|build|barricade|gate|fort)\b/))return R(
+    [`Wood walls are quick, metal walls last. Put a gate in.`,`Good idea. A base keeps the horde off at night.`],
+    [`Walls? Yes please. I want to sleep without hearing them.`],
+    [`We built a fort once. They still got in.`]);
+  if(has(/\b(night|dark|sleep|tired|rest)\b/))return R(
+    [`Night's worse. More of them, and faster. Stay inside the walls.`,`I'll keep watch. Just don't go wandering.`],
+    [`I can't sleep anymore. Every sound wakes me up.`],
+    [`Sleep is for people with walls.`]);
+  if(has(/\b(join|come with|follow me|team|recruit|together)\b/))return R(
+    [`Already with you. Lead the way.`,`Always. Just don't get me killed.`],
+    [`Really? Yes! I'll follow you.`,`Okay. I'll come. Please keep me safe.`],
+    [`Join you? Earn it.`,`Peace first. Then we see.`]);
+  if(has(/\b(family|mom|dad|kids|wife|husband|home|before)\b/))return R(
+    [`Lost my family in the first week. You're what I've got now.`,`Don't ask about before. It hurts.`],
+    [`My family... I don't know where they are.`,`I just want to go home. If it's still there.`],
+    [`My crew is my family now.`]);
+  if(has(/\b(joke|funny|laugh|bored)\b/))return R(
+    [`Why don't zombies eat clowns? They taste funny.`,`A zombie walks into a bar. Then into another wall. Then another.`],
+    [`Funny? I haven't laughed in weeks. ...Okay, that's a small smile.`],
+    [`Funny. Real funny.`]);
+  if(has(/\b(day|days|how long|time)\b/))return R(
+    [`Day ${dy}. Feels like a year.`,`Day ${dy}, ${kl} down. Not bad.`],
+    [`I lost count of days. You say it's day ${dy}?`],
+    [`Day ${dy}. Every day is the same now.`]);
+  if(has(/\b(heal|medkit|medicine|doctor|health)\b/))return R(
+    [my<.5?`You look rough. Use a medkit.`:`I'm patched up enough.`,`Medkits are in crates sometimes. Save one for emergencies.`],
+    [`I don't have medicine. Sorry.`],
+    [`Patch me up and I might owe you.`]);
+  if(has(/\b(sorry|apologize|apologise|my bad|forgive)\b/))return R(
+    [tr>60?`It's fine. We're good.`:`Okay. Just don't do it again.`],
+    [`It's okay. Everyone's scared.`],
+    [`Words are cheap. Show it.`]);
+  if(has(/\b(thank|thanks|salamat|ty)\b/))return R(
+    [`Anytime.`,`You'd do the same for me.`],
+    [`No, thank YOU. You saved me.`],
+    [`Don't thank me. Just keep your word.`]);
+  if(has(/\b(bye|goodbye|later|see you|leave)\b/))return R(
+    [`I'm not going anywhere.`,`Go. I'll cover you.`],
+    [`Please come back.`,`Don't forget about me.`],
+    [`Good riddance.`]);
+  if(/\?\s*$/.test(text))return R(
+    [`Good question. Ask me again when we're not about to die.`,`No idea. Let's just keep moving.`],
+    [`I... don't know. I'm sorry.`,`I wish I knew.`],
+    [`Why should I answer you?`]);
+  return '';
+}
 function typedTalk0(text){
   const t=talkCur;if(!t)return;
   const ref=t.ref,p=(text.match(TPOS)||[]).length,n=(text.match(TNEG)||[]).length,tone=Math.max(-3,Math.min(3,p-n)),threat=TTHREAT.test(text);
@@ -2066,15 +2148,15 @@ function typedTalk0(text){
   if(t.kind==='ally'){
     ref.trust=Math.max(0,Math.min(100,ref.trust+tone*6-(threat?10:0)));
     if(ref.trust<=15){ref.hostile=true;ref.task='hostile';log(`${ref.name} turns on you!`);closeTalk();return;}
-    reply=tone>0?tPick([`Thanks. I mean it.`,`You talk sense.`]):tone<0?tPick([`Careful how you talk to me.`,`That hurt.`]):tPick([`Noted.`,`Hm.`]);
+    reply=chatBrain(text,t)||(tone>0?tPick([`Thanks. I mean it.`,`You talk sense.`]):tone<0?tPick([`Careful how you talk to me.`,`That hurt.`]):tPick([`Noted.`,`Hm.`]));
   }else if(t.kind==='hostile'){
     ref.trust=Math.max(0,Math.min(100,ref.trust+tone*6));
     if(ref.trust>=40){ref.hostile=false;ref.task='follow';log(`${ref.name} calms down and fights with you again.`);reply=`Fine. Don't make me regret it.`;}
     else reply=tone<0?tPick([`Get away from me.`,`Not a chance.`]):`Not yet.`;
   }else if(t.kind==='survivor'){
-    reply=tone>0?tPick([`Thank you. We need that.`,`Maybe we can team up.`]):tone<0?tPick([`Back off, stranger.`,`I'm not listening to that.`]):tPick([`What do you want?`,`...`]);
+    reply=chatBrain(text,t)||(tone>0?tPick([`Thank you. We need that.`,`Maybe we can team up.`]):tone<0?tPick([`Back off, stranger.`,`I'm not listening to that.`]):tPick([`What do you want?`,`...`]));
   }else{
-    reply=tone>0?`Maybe. Make it real.`:threat?`Then we settle this the hard way.`:`Go on, then.`;
+    reply=threat?`Then we settle this the hard way.`:(chatBrain(text,t)||(tone>0?`Maybe. Make it real.`:`Go on, then.`));
   }
   say(reply);renderTalk(talkMsg);
 }
