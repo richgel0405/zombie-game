@@ -35,12 +35,12 @@ html.touchdev h1{display:none}
 html.touchdev .wrap{gap:0}
 html.touchdev .stage{position:relative;width:min(1024px,100%,calc(100vh*1.3333))}
 html.touchdev canvas{border-radius:0;border:0}
-html.touchdev #touch{position:absolute;left:0;right:0;bottom:0;margin:0;padding:0 18px 44px;pointer-events:none}
+html.touchdev #touch{position:absolute;left:0;right:0;top:0;bottom:0;margin:0;padding:0 18px 44px;pointer-events:none;align-content:end}
 html.touchdev #joy,html.touchdev #fireBtn,html.touchdev #tbtnToggle,html.touchdev .tbtns{pointer-events:auto}
 html.touchdev #joy{width:132px;height:132px}
 html.touchdev #fireBtn{width:120px;height:120px}
-html.touchdev #tbtnToggle{display:block;position:fixed;top:10px;right:10px;width:104px;margin:0;z-index:6;background:rgba(10,12,13,.78);border:1px solid #444}
-html.touchdev .tbtns{display:none;position:fixed;top:54px;right:10px;width:min(560px,62vw);background:rgba(10,12,13,.88);padding:8px;border-radius:8px;z-index:6}
+html.touchdev #tbtnToggle{display:block;position:absolute;top:10px;right:10px;width:104px;margin:0;z-index:6;background:rgba(10,12,13,.78);border:1px solid #444}
+html.touchdev .tbtns{display:none;position:absolute;top:54px;right:10px;width:min(560px,90%);background:rgba(10,12,13,.88);padding:8px;border-radius:8px;z-index:6}
 html.touchdev .tbtns.open{display:grid}
 html.touchdev .tbtns button{padding:14px 2px;font-size:14px}
 }
@@ -1220,7 +1220,9 @@ let gore=[],shells=[];
 /* ---------- SVG illustrated characters ---------- */
 const SPR={},SKIN='#c9a078';
 function shadeHex(h,f){return '#'+hexRGB(h).map(v=>Math.max(0,Math.min(255,Math.round(v*f))).toString(16).padStart(2,'0')).join('');}
-function svgSprite(key,make){if(!SPR[key]){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(make());SPR[key]=im;}const im=SPR[key];if(!(im.complete&&im.naturalWidth))return null;if(!(key in SPR3)){let r=im;if(readbackOK()){try{const m=make3D(im,key);if(m&&m.ub&&bakeOK(m.ub))r=m;}catch(e){}}SPR3[key]=r;}return SPR3[key];}
+const SPRCHK={};let SVGBAD=0;
+function svgDrawsOK(im){if(!readbackOK())return true;try{const c=document.createElement('canvas');c.width=48;c.height=48;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,48,48);const d=g.getImageData(0,0,48,48).data;for(let i=3;i<d.length;i+=4)if(d[i]>40)return true;return false;}catch(e){return false;}}
+function svgSprite(key,make){if(SVGBAD>=3)return null;if(!SPR[key]){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(make());SPR[key]=im;}const im=SPR[key];if(!(im.complete&&im.naturalWidth))return null;if(SPRCHK[key]!==true){if(svgDrawsOK(im))SPRCHK[key]=true;else{const n=(SPRCHK[key]||0)+1;SPRCHK[key]=n;if(n===2){try{const bl=URL.createObjectURL(new Blob([make()],{type:'image/svg+xml'}));const ni=new Image();ni.src=bl;SPR[key]=ni;}catch(e){}}if(n===6){SVGBAD++;}return null;}}if(!(key in SPR3)){let r=im;if(readbackOK()){try{const m=make3D(im,key);if(m&&m.ub&&bakeOK(m.ub))r=m;}catch(e){}}SPR3[key]=r;}return SPR3[key];}
 let RBOK=null;function readbackOK(){if(RBOK!==null)return RBOK;try{const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='rgb(200,40,90)';g.fillRect(0,0,4,8);const d=g.getImageData(0,0,8,8).data;let ok=true;for(let y=0;y<8;y++)for(let x=0;x<8;x++){const i=(y*8+x)*4;if(x<4){if(Math.abs(d[i]-200)>3||Math.abs(d[i+1]-40)>3||Math.abs(d[i+2]-90)>3||d[i+3]<250)ok=false;}else if(d[i+3]>3)ok=false;}RBOK=ok;}catch(e){RBOK=false;}return RBOK;}
 function bakeOK(c){try{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=64)if(d[i]>128)n++;return n>d.length/64*.03;}catch(e){return false;}}
 const SPR3={};
