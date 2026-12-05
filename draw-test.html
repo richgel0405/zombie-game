@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Draw test</title>
+<style>body{background:#111;color:#eee;font:14px system-ui;margin:8px}canvas{background:#333;display:block;margin:6px 0;border:1px solid #666}pre{white-space:pre-wrap}</style></head>
+<body><b>Draw test</b><div id="out"></div><canvas id="c" width="600" height="300"></canvas><pre id="log"></pre>
+<script>
+const svg="<svg xmlns='http://www.w3.org/2000/svg' width='60' height='100' viewBox='0 0 60 100'><rect x='10' y='30' width='40' height='60' fill='#3c8a3c'/><circle cx='30' cy='18' r='14' fill='#9ad06a'/><rect x='18' y='88' width='10' height='12' fill='#222'/><rect x='32' y='88' width='10' height='12' fill='#222'/></svg>";
+const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+const L=[];function say(t){L.push(t);document.getElementById('log').textContent=L.join('\n');}
+say('Browser: '+navigator.userAgent.slice(0,140));
+const cv=document.getElementById('c'),g=cv.getContext('2d',{willReadFrequently:true});
+function opaque(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return n;}
+function test(name,x,draw){const off=document.createElement('canvas');off.width=60;off.height=100;const og=off.getContext('2d',{willReadFrequently:true});g.fillStyle='#333';g.fillRect(x,20,60,100);try{draw(g,x,20);say(name+': drawn');}catch(e){say(name+': ERROR '+e);}}
+const im=new Image();
+im.onload=()=>{
+  say('image loaded '+im.naturalWidth+'x'+im.naturalHeight);
+  test('A plain drawImage',10,(c,x,y)=>c.drawImage(im,x,y,60,100));
+  test('B with filter',90,(c,x,y)=>{c.filter='brightness(0.9)';c.drawImage(im,x,y,60,100);c.filter='none';});
+  test('C via offscreen canvas',170,(c,x,y)=>{const o=document.createElement('canvas');o.width=60;o.height=100;o.getContext('2d').drawImage(im,0,0,60,100);c.drawImage(o,x,y);});
+  test('D scaled 2x',250,(c,x,y)=>c.drawImage(im,x,y,120,200));
+  const o=document.createElement('canvas');o.width=60;o.height=100;o.getContext('2d').drawImage(im,0,0,60,100);
+  say('E pixels readable from offscreen: '+opaque(o)+' (expect about 2000+)');
+  const b=new Image();const bl=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+  b.onload=()=>{test('F blob-url image',370,(c,x,y)=>c.drawImage(b,x,y,60,100));say('blob image loaded');};
+  b.onerror=()=>say('F blob-url image failed to load');b.src=bl;
+  say('Look at the boxes: a green figure in each box that works.');
+};
+im.onerror=()=>say('image failed to load');im.src=url;
+</script></body></html>
