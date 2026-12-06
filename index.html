@@ -1483,6 +1483,7 @@ function drawWrap3D(im,s,sx,feet,hh,k){
   if('filter' in ctx)ctx.filter='none';
 }
 function drawSpriteSVG(s,sx,feet,hh,w,k){
+  if(hh>CH*.6){const f=CH*.6/hh;hh*=f;w*=f;}
   const isZ=s.kind==='zombie'||s.kind==='boss';
   const im=isZ?svgSprite(`z|${s.color}|${s.kind==='boss'?1:0}|${s.zt}`,()=>zombieSideSVG(s.color,s.kind==='boss',s.zt)):svgSprite(`p|${s.shirt}|${s.arm?1:0}|${s.look||''}`,()=>personSideSVG(s.shirt||'#999999',!!s.arm,s.look));
   if(!im){if(isZ)drawZombieSpriteV3(s,sx,feet,hh,w,k);else drawHumanSpriteV2(s,sx,feet,hh,w,k);return;}
