@@ -1368,7 +1368,7 @@ function drawSolid3D(im,s,sx,feet,hh,k,al,pp,bob){
   const H0=im.height,f=pp.f||(hh>H0*.5?1:hh>H0*.25?.5:hh>H0*.125?.25:.125),src3=f===1?{ub:im.ub,ubk:im.ubk}:lowRes(im,f),W=src3.ub.width,H=src3.ub.height,q=H/H0,GT=Math.max(1,Math.round(4*q)),sc=Math.min(hh/H,1),ss=sc/(hh/H);
   for(let i=0;i<2;i++){if(!PSD[i].g)PSD[i].g=PSD[i].getContext('2d',{willReadFrequently:true});}
   poseInto(PSD[0].g,PSD[0],src3.ub,pp);poseInto(PSD[1].g,PSD[1],src3.ubk,pp);
-  const bw=Math.min(PW,Math.ceil((W+80*q)*sc)+6),bh=Math.min(PH,Math.ceil(hh*ss)+4*ss),cx=bw/2;
+  const bw=Math.min(PW,Math.ceil((W+80*q)*sc)+6),bh=Math.min(PH,Math.ceil(Math.ceil(hh*ss)+4*ss)),cx=bw/2;
   if(bw*bh<=0)return;
   const df=PSD[0].g.getImageData(0,0,W,H).data,db=PSD[1].g.getImageData(0,0,W,H).data;
   const n=bw*bh;SU32.fill(0,0,n);SZB.fill(-1e9,0,n);
