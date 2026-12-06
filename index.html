@@ -37,7 +37,7 @@ html.touchdev .wrap{gap:0}
 html.touchdev .stage{position:relative;width:min(1024px,100%,calc(100vh*1.3333))}
 html.touchdev canvas{border-radius:0;border:0}
 html.touchdev #touch{position:absolute;left:0;right:0;top:0;bottom:0;margin:0;padding:0 18px 44px;pointer-events:none;align-content:end}
-html.touchdev #joy,html.touchdev #fireBtn,html.touchdev #tbtnToggle,html.touchdev .tbtns{pointer-events:auto}
+html.touchdev #joy,html.touchdev #fireBtn,html.touchdev #talkBtn,html.touchdev #tbtnToggle,html.touchdev .tbtns{pointer-events:auto}
 html.touchdev #joy{width:132px;height:132px}
 html.touchdev #fireBtn{width:120px;height:120px}
 html.touchdev #tbtnToggle{display:block;position:absolute;top:10px;right:10px;width:104px;margin:0;z-index:6;background:rgba(10,12,13,.78);border:1px solid #444}
@@ -50,6 +50,8 @@ html.touchdev .tbtns button{padding:14px 2px;font-size:14px}
 .tbtns{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tbtns button{margin:0;padding:10px 2px;font-size:12px;background:#33403d}
 #fireBtn{width:100px;height:100px;border-radius:50%;margin:0;font-size:17px;font-weight:700;touch-action:none}
+.fireCol{display:flex;flex-direction:column;align-items:center;gap:10px}
+#talkBtn{width:96px;height:48px;border-radius:24px;margin:0;font-size:15px;font-weight:700;touch-action:none}
 #menu,#panel{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:10}
 .hidden{display:none!important}
 .mbox,.pbox{background:var(--panel);padding:18px;border-radius:8px;width:min(760px,94%);max-height:92vh;overflow:auto;font-size:13px}
@@ -68,7 +70,7 @@ select{background:#22292b;color:var(--ink);border:1px solid #333;border-radius:4
     <canvas id="c" width="1024" height="768"></canvas>
     <div id="touch">
       <div id="joy"><div id="knob"></div></div>
-      <button id="fireBtn">FIRE</button><button id="tbtnToggle" type="button">Actions</button>
+      <div class="fireCol"><button id="talkBtn" type="button">Talk</button><button id="fireBtn">FIRE</button></div><button id="tbtnToggle" type="button">Actions</button>
       <div class="tbtns">
         <button data-act="reload">Reload</button><button data-act="eat">Eat</button><button data-act="drink">Drink</button><button data-act="medkit">Medkit</button><button data-act="swap">Swap gun</button>
         <button data-act="wood">Wood wall</button><button data-act="metal">Metal wall</button><button data-act="base">Set base</button><button data-act="gate">Gate</button><button data-act="inv">Inventory</button><button data-act="talk">Talk</button><button data-act="view">View</button><button data-act="rotl">⟲</button><button data-act="rotr">⟳</button><button data-act="tiltu">⤒</button><button data-act="fov">FOV</button><button data-act="look">Look</button><button data-act="leanl">↶</button><button data-act="leanr">↷</button><button data-act="tiltd">⤓</button><button data-act="pause">Pause</button><button id="sprintBtn">Sprint</button><button data-act="mute">Mute</button><button data-act="full">Full screen</button><button data-act="gfx" id="gfxBtn">3D: On</button><button data-act="info">Info</button>
@@ -1691,6 +1693,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 const ACT={info:()=>showInfo(),talk:openTalkNearby,reload:startReload,eat,drink,medkit,wood:()=>placeBarrier('wood'),metal:()=>placeBarrier('metal'),base:setBase,gate:toggleGate,inv:togglePanel,swap:()=>cycleWeapon(1),view:cyclePov,fov:cycleFov,look:()=>{flToggle=!flToggle;if(pov!=='first'){flToggle=false;log('Free look works in first person (press V to switch view).');}else log(flToggle?'Free look ON: drag to look around, your aim stays forward. Tap Look to turn it off.':'Free look off.');},leanl:()=>{leanState=leanState===-1?0:-1;},leanr:()=>{leanState=leanState===1?0:1;},tiltu:()=>{if(pov==='top')camTilt=Math.min(1.05,camTilt+.2);else camPitch=Math.min(PMAX,camPitch+.2);},tiltd:()=>{if(pov==='top')camTilt=Math.max(0,camTilt-.2);else camPitch=Math.max(-PMAX,camPitch-.2);},rotl:()=>{const d=-.6;if(pov==='top')camRot+=d;else if(pov==='third')camOrbit+=d;else player.yaw+=d;},rotr:()=>{const d=.6;if(pov==='top')camRot+=d;else if(pov==='third')camOrbit+=d;else player.yaw+=d;},pause:togglePause,mute:()=>{muted=!muted;log(muted?'Sound off.':'Sound on.');},gfx:()=>{GFX3D=!GFX3D;try{localStorage.setItem('ds_gfx3d',GFX3D?'1':'0');}catch(e){}const bt=document.getElementById('gfxBtn');if(bt)bt.textContent=GFX3D?'3D: On':'3D: Off';log(GFX3D?'3D characters on.':'3D characters off (lighter, flatter).');},full:()=>{const d=document,el=d.documentElement,msg='Full screen is blocked here. Open the game link in your browser, then use its menu or Share button and choose Add to Home Screen.';try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}const rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq){log('This browser cannot go full screen. Use Share, then Add to Home Screen, and open the game from the icon.');return;}const pr=rq.call(el);if(pr&&pr.catch)pr.catch(()=>log(msg));}catch(er){log(msg);}}};
 document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>ACT[b.dataset.act]()));
 $('fireBtn').addEventListener('pointerdown',e=>{e.preventDefault();touchFire=true;});
+$('talkBtn').addEventListener('pointerdown',e=>{e.preventDefault();openTalkNearby();});
 $('sprintBtn').addEventListener('pointerdown',e=>{e.preventDefault();sprintTouch=true;});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('sprintBtn').addEventListener(ev,()=>{sprintTouch=false;}));
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('fireBtn').addEventListener(ev,()=>{touchFire=false;}));
