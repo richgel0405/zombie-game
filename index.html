@@ -601,7 +601,7 @@ function updateCore(dt){
   });
   if(!mp||isLead()){updateAllies(dt);updateRebels(dt);}
   for(const e of [...zombies,...rebels,...allies]){if(e.hitT>0)e.hitT-=dt;if(e.kb&&e.downed)e.kb=null;if(e.kb){if(!mp||isLead()){const k=Math.min(dt,e.kb.t);moveEnt(e,e.kb.x*k/.18,e.kb.y*k/.18);}e.kb.t-=dt;if(e.kb.t<=0)e.kb=null;}}
-  if(opts.surv&&(!mp||isLead())){survT-=dt;if(survT<=0){addSurvivor();survT=rnd(5,8);}}
+  if(opts.surv&&(!mp||isLead())){survT-=dt;if(survT<=0){addSurvivor();survT=rnd(12,16);}}
   streamWorld();mpTick(dt);
   crates=crates.filter(c=>{if(c.cool>0){c.cool-=dt;return true;}if(dd(c,player)>=22)return true;if(!tryPickCrate(c))return true;if(mp&&!isLead())mp.emit('mp.crate',{id:c.id}).catch(()=>{});return false;});
   for(const g of gore)g.life-=dt;gore=gore.filter(g=>g.life>0);
